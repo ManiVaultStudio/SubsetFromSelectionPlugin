@@ -1,28 +1,24 @@
-from conans import ConanFile
-from conan.tools.cmake import CMakeDeps, CMake, CMakeToolchain
-from conans.tools import save, load
-import os
 import pathlib
 import subprocess
+
+from conan.tools.cmake import CMake, CMakeToolchain
+from conans import ConanFile
+from conans.tools import load, save
 from rules_support import PluginBranchInfo
-from conans import tools
-import shutil
 
 class SubsetFromSelectionPluginConan(ConanFile):
-    """Class to package ImageLoaderPlugin using conan
+    """Package SubsetFromSelectionPlugin with Conan.
 
-    Packages both RELEASE and DEBUG.
-    Uses rules_support (github.com/ManiVaultStudio/rulessupport) to derive
-    versioninfo based on the branch naming convention
-    as described in https://github.com/ManiVaultStudio/core/wiki/Branch-naming-rules
+    The package version and core requirement are derived from the branch
+    naming convention through rules_support.
     """
 
     name = "SubsetFromSelectionPlugin"
-    description = """Plugins for displaying SubsetFromSelectionPlugin in ManiVaultStudio."""
-    topics = ("hdps", "plugin", "image data", "loading")
+    description = "Creates point dataset subsets from the current selection in ManiVaultStudio."
+    topics = ("hdps", "plugin", "point data", "transformation")
     url = "https://github.com/ManiVaultStudio/SubsetFromSelectionPlugin"
     author = "B. van Lew b.van_lew@lumc.nl"  # conan recipe author
-    license = "MIT"
+    license = "LGPL-3.0"
 
     short_paths = True
     generators = "CMakeDeps"
@@ -122,7 +118,6 @@ class SubsetFromSelectionPluginConan(ConanFile):
     def package(self):
         package_dir = pathlib.Path(self.build_folder, "package")
         relWithDebInfo_dir = package_dir / "RelWithDebInfo"
-        release_dir = package_dir / "Release"
         print("Packaging install dir: ", package_dir)
         subprocess.run(
             [
