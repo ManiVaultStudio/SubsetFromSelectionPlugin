@@ -12,8 +12,8 @@
 /** Choices presented by the extended subset creation dialog. */
 struct SubsetOptions
 {
-    bool includeChildren;       /**< Copy point and cluster child datasets. */
-    bool createSubsetAsChild;   /**< Parent the subset to the input dataset. */
+    bool includeChildren;     /**< Copy point and cluster child datasets. */
+    bool createSubsetAsChild; /**< Parent the subset to the input dataset. */
 };
 
 /** Collects child dataset and placement options for an extended subset. */
@@ -60,21 +60,25 @@ public:
         layout->addWidget(buttonBox);
 
         // Child datasets attach to the new subset, so placement does not apply when copying children.
-        connect(_includeChildren, &QRadioButton::toggled, this, [this](bool checked) {
-            if (!checked)
-                return;
+        connect(_includeChildren, &QRadioButton::toggled, this,
+                [this](bool checked)
+                {
+                    if (!checked)
+                        return;
 
-            _createSubsetSeparate->setChecked(true);
-            _createSubsetAsChild->setEnabled(false);
-            _createSubsetSeparate->setEnabled(false);
-        });
-        connect(_excludeChildren, &QRadioButton::toggled, this, [this](bool checked) {
-            if (!checked)
-                return;
+                    _createSubsetSeparate->setChecked(true);
+                    _createSubsetAsChild->setEnabled(false);
+                    _createSubsetSeparate->setEnabled(false);
+                });
+        connect(_excludeChildren, &QRadioButton::toggled, this,
+                [this](bool checked)
+                {
+                    if (!checked)
+                        return;
 
-            _createSubsetAsChild->setEnabled(true);
-            _createSubsetSeparate->setEnabled(true);
-        });
+                    _createSubsetAsChild->setEnabled(true);
+                    _createSubsetSeparate->setEnabled(true);
+                });
     }
 
     /** Returns whether child datasets will be copied. */
@@ -92,7 +96,7 @@ public:
     /** Returns the selected options. */
     SubsetOptions getOptions() const
     {
-        return { includeChildren(), createSubsetAsChild() };
+        return {includeChildren(), createSubsetAsChild()};
     }
 
 private:

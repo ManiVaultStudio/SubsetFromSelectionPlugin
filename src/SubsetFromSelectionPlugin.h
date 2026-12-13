@@ -15,9 +15,10 @@ class SubsetFromSelectionPlugin : public mv::plugin::TransformationPlugin
 
 public:
     /** Available subset creation modes. */
-    enum class Type {
-        Simple,   /**< Create a subset of the selected points as a child of the input dataset. */
-        Extended  /**< Choose whether to copy child datasets and where to place the subset. */
+    enum class Type
+    {
+        Simple,  /**< Create a subset of the selected points as a child of the input dataset. */
+        Extended /**< Choose whether to copy child datasets and where to place the subset. */
     };
 
     static const QMap<Type, QString> types;
@@ -28,7 +29,9 @@ public:
     ~SubsetFromSelectionPlugin() override = default;
 
     /** Plugin initialization is not required for this transformation. */
-    void init() override {}
+    void init() override
+    {
+    }
 
     /** Creates subsets from the current point selection. */
     void transform() override;
@@ -46,7 +49,7 @@ public:
     static QString getTypeName(const Type& type);
 
 private:
-    Type _type;  /**< Current subset creation mode. */
+    Type _type; /**< Current subset creation mode. */
 };
 
 /** Creates and configures SubsetFromSelectionPlugin instances. */

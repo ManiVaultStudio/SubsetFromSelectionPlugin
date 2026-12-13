@@ -1,23 +1,32 @@
 # SubsetFromSelectionPlugin
 
-A ManiVault transformation plugin that creates a point dataset from the selected points of an input dataset. It provides simple and extended modes; both begin with the point selection, and the implementation copies compatible point and cluster children while remapping their rows/indices to the subset.
+SubsetFromSelectionPlugin creates point subsets from a ManiVault selection. The simple action and extended actions without copied children use ManiVault's native subset representation. The extended action can also copy aligned point children and intersect cluster children with the selection.
 
-## Behavior and limits
+## Point data access
 
-The transformation is offered for point datasets. The output contains the selected point rows and corresponding dimension names. Child point datasets are subset to the same indices, and child cluster memberships are intersected with the selection and reindexed for the output. This preserves useful hierarchy relationships when the children align with the parent point ordering; inspect the implementation before applying it to unusual or mismatched child data.
+When child point data must be copied, the plugin uses the [ManiVault Studio Streamed Point Data library](https://github.com/sbvis/manivault-studio-streamed-point-data) and its `copyRows` API. Input rows are read through PointData's storage-neutral visitor API, so dense, sparse, and tiled sources are supported without using deprecated random-access extraction calls. Selection order is retained, and child point datasets with a row count that does not match the full input are skipped with a warning.
 
-## Follow the implementation
-
-- [`src/SubsetFromSelectionPlugin.cpp`](src/SubsetFromSelectionPlugin.cpp): simple/extended trigger actions and output construction.
-- [`src/SubsetFromSelectionPlugin.h`](src/SubsetFromSelectionPlugin.h): plugin type and transformation interface.
-- [`src/SubsetFromSelectionTransformationDialogs.h`](src/SubsetFromSelectionTransformationDialogs.h): mode-specific dialog.
-- [`CMakeLists.txt`](CMakeLists.txt): target and dependencies.
+Copied child data is stored as a new dense point dataset because the current PointData `setData` interface consumes an in-memory vector. Streaming bounds the source-side read path, but the selected output values still need memory proportional to the selection size and number of dimensions. Native subset actions avoid this copy.
 
 ## Build
 
-Build with CMake 3.22+ in a ManiVault development environment with Qt 6 Widgets, WebEngineWidgets, and Concurrent, plus ManiVault Core, PointData, and ClusterData. The target requests C++20.
+Build in a ManiVault development environment with CMake 3.22+, C++20, Qt 6 Widgets, WebEngineWidgets, and Concurrent, plus ManiVault Core, PointData, and ClusterData. CMake fetches the shared streaming library at a pinned commit unless the parent build already defines its target.
 
 ```powershell
 cmake -S . -B build -DManiVault_INSTALL_DIR="C:/Path/To/ManiVault"
-cmake --build build --config Release
+cmake --build build --config RelWithDebInfo
 ```
+
+The CMake configuration also checks that plugin code does not call deprecated PointData extraction APIs. The formatting workflow checks tracked C++ source and header files with clang-format 18.
+
+## Project layout
+
+- `src/SubsetFromSelectionPlugin.cpp`: actions, transformation logic, streamed child data copies, and child remapping.
+- `src/SubsetFromSelectionPlugin.h`: plugin interface and factory.
+- `src/SubsetFromSelectionTransformationDialogs.h`: extended-mode options dialog.
+- `cmake/StreamingApiLint.cmake`: configure-time guard against deprecated extraction calls.
+- `PluginInfo.json`: ManiVault plugin metadata.
+
+## License
+
+This plugin is distributed under the GNU Lesser General Public License, version 3 or later. See [`LICENSE`](LICENSE).

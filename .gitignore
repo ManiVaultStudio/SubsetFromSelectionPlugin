@@ -1,2 +1,27 @@
-build
+# Build outputs
+build/
+/build/
+/cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# IDE files
+.vs/
+.vscode/
+*.suo
+*.user
+*.vcxproj.user
+*.sln.docstates
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
 *.bak
+*.tmp
+*.swp
+*~

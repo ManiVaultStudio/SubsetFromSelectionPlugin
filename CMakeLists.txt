@@ -7,6 +7,8 @@ option(MV_UNITY_BUILD "Combine target source files into batches for faster compi
 # -----------------------------------------------------------------------------
 PROJECT("SubsetFromSelectionPlugin" LANGUAGES CXX)
 
+set_property(GLOBAL PROPERTY USE_FOLDERS ON)
+
 # -----------------------------------------------------------------------------
 # CMake Options
 # -----------------------------------------------------------------------------
@@ -33,19 +35,30 @@ find_package(ManiVault COMPONENTS Core PointData ClusterData CONFIG QUIET)
 # -----------------------------------------------------------------------------
 # Define the plugin sources
 set(PLUGIN_SOURCES
-    src/SubsetFromSelectionPlugin.h
-    src/SubsetFromSelectionPlugin.cpp
-    src/SubsetFromSelectionTransformationDialogs.h
     PluginInfo.json
 )
 
-source_group(Plugin FILES ${PLUGIN_SOURCES})
+set(PLUGIN_HEADERS
+    src/SubsetFromSelectionPlugin.h
+    src/SubsetFromSelectionTransformationDialogs.h
+)
+
+set(PLUGIN_IMPLEMENTATION
+    src/SubsetFromSelectionPlugin.cpp
+)
+
+list(APPEND PLUGIN_SOURCES ${PLUGIN_HEADERS} ${PLUGIN_IMPLEMENTATION})
+
+source_group("Plugin" FILES PluginInfo.json)
+source_group("Header Files" FILES ${PLUGIN_HEADERS})
+source_group("Source Files" FILES ${PLUGIN_IMPLEMENTATION})
 
 # -----------------------------------------------------------------------------
 # CMake Target
 # -----------------------------------------------------------------------------
 # Create dynamic library for the plugin
 add_library(${PROJECT_NAME} SHARED ${PLUGIN_SOURCES})
+set_property(TARGET ${PROJECT_NAME} PROPERTY FOLDER "Plugins/Transformations")
 
 # -----------------------------------------------------------------------------
 # Target include directories
@@ -76,6 +89,20 @@ target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Concurrent )
 target_link_libraries(${PROJECT_NAME} PRIVATE ManiVault::Core)
 target_link_libraries(${PROJECT_NAME} PRIVATE ManiVault::PointData)
 target_link_libraries(${PROJECT_NAME} PRIVATE ManiVault::ClusterData)
+
+# Shared utilities for storage-neutral PointData reads.
+if(NOT TARGET ManiVaultStudio::StreamedPointData)
+    include(FetchContent)
+    FetchContent_Declare(ManiVaultStudioStreamedPointData
+        GIT_REPOSITORY https://github.com/sbvis/manivault-studio-streamed-point-data.git
+        GIT_TAG 36ef1261dbc72d85d1f4525026c23f5a49ef0bbe
+    )
+    FetchContent_MakeAvailable(ManiVaultStudioStreamedPointData)
+endif()
+target_link_libraries(${PROJECT_NAME} PRIVATE ManiVaultStudio::StreamedPointData)
+
+# Reject deprecated PointData extraction APIs in plugin-owned code.
+include(cmake/StreamingApiLint.cmake)
 
 # -----------------------------------------------------------------------------
 # Target installation
